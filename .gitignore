@@ -1,0 +1,63 @@
+# ==========================================
+# Rust / Cargo
+# ==========================================
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments & caches
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ==========================================
+# Makefiles & C/Native Build Artifacts
+# ==========================================
+*.o
+*.obj
+*.a
+*.out
+*.exe
+*.d
+.deps/
+
+# ==========================================
+# Lokale Daten, Datenbanken & Secrets
+# ==========================================
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+data/snapshots/
+data/profile*.json
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Linux / Editor / System-Artefakte
+# ==========================================
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
