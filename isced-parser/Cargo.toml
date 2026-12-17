@@ -3,13 +3,14 @@ name = "isced-parser"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "isced_parser"
+path = "src/lib.rs"
+
+
 [[bin]]
 name = "isced-parser"
 path = "src/bin/isced-parser.rs"
-
-[[lib]]
-name = "isced_parser"
-path = "src/lib.rs"
 
 [dependencies]
 pdfsink-rs = "0.2.20"

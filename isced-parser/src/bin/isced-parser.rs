@@ -1,3 +1,5 @@
+use isced_parser::{Result};
+
 fn main() {
     if let Err(err) = run() {
         eprintln!("{err}");
@@ -6,7 +8,7 @@ fn main() {
 }
 
 fn run() -> Result<()> {
-    let mut args = std::env::args();
-    if (!args.is_empty()) println!("{}", args)
-    Ok()
+    let args = std::env::args();
+    println!("{:?}", args);
+    Ok(())
 }

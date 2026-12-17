@@ -3,7 +3,7 @@ use serde_json::Value;
 
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, Serlialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ISCEDDetailedField {
     pub code: i32,
     pub broader_code: i32,
@@ -15,7 +15,7 @@ pub struct ISCEDDetailedField {
     pub exclusions: String
 }
 
-#[derive(Debug, Clone, Serlialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ISCEDCatalog {
     pub version: i32,
     pub entries: Vec<ISCEDDetailedField>,
