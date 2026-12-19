@@ -1,4 +1,6 @@
 use serde::{Serialize, Deserialize};
+use std::collections::HashMap;
+use std::range::Range;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ISCEDDetailedField {
@@ -19,3 +21,4 @@ pub struct ISCEDCatalog {
     pub count: usize
 }
 
+pub type TableOfContents<'a> = HashMap<&'a str, Range<u64>>;

@@ -1,4 +1,4 @@
-use isced_parser::{Result, open_pdf};
+use isced_parser::{Result, from_pdf};
 use std::path::Path;
 
 fn main() {
@@ -23,7 +23,7 @@ fn run() -> Result<()> {
 }
 
 fn parse(path: &Path) -> Result<()> {
-    let standard = open_pdf(path)?;
+    let standard = from_pdf(path)?;
     println!("Parsed Catalog is {:?}", standard);
     Ok(())
 }
