@@ -12,9 +12,12 @@ use extract::extract_toc;
 
  pub fn from_pdf(path: &Path) -> Result<ISCEDCatalog> {
     let pdf = PdfDocument::open(path)?;
-    let toc = extract_toc(&pdf);
+    let toc: TableOfContents = extract_toc(&pdf).unwrap();
 
-    println!("{:?}", toc);
+    for (code, page_number) in toc {
+        println!("TOC: {}, {:?}", code, page_number);
+    };
+
     Ok(ISCEDCatalog {
         version: 13,
         entries: Vec::new(),

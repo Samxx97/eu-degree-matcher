@@ -29,9 +29,9 @@ pub fn extract_toc(doc: &PdfDocument) -> Option<TableOfContents> {
     let mut toc_entries = entries
         .windows(2)
         .map(|w| {
-            let (_c1, p1) = w[0];
-            let (c2, p2) = w[1];
-            (String::from(c2), Range::from(p1..p2))
+            let (c1, p1) = w[0];
+            let (_c2, p2) = w[1];
+            (String::from(c1), Range::from(p1..p2))
         })
         .collect::<Vec<(String, Range<u64>)>>();
 
