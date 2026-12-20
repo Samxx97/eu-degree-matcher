@@ -13,32 +13,34 @@ use regex::Regex;
 const ENTRY_PATTERN: &str = r"^([0-9]{2})(\D*)([0-9]+)$";
 
 fn extract_index(doc: &PdfDocument) -> Option<TableOfContents> {
-    let mut pages_iter = doc.pages.iter();
-    let Some(page) = pages_iter.find(| &page | page.extract_text().contains("Contents")) else {
-       return None
+    // Extract The Index page from the pages
+    let Some(index) = doc.pages.iter()
+        .map(| page | page.extract_text())
+        .find(| page | page.contains("Contents")) else {
+        return None
     };
-    let index_page_text = page.extract_text();
-
     let regx = Regex::new(ENTRY_PATTERN).unwrap();
-    let entries: Vec<(&str, u64)> = index_page_text
-        .lines()
-        .filter(|line| regx.is_match(line))
-        .map(|line| regx.captures(line).unwrap().extract())
-        .map(|(_, [code, _, page_number])| (code, page_number.parse::<u64>().unwrap()))
-        .collect();
 
-    let mut toc_entries: Vec<(String, Range<u64>)> = entries
+    // Construct the Table Of Contents
+    let entries = index
+        .lines()
+        .filter(|line| regx.is_match(line)) // return lines from Index which match the given pattern
+        .map(|line| regx.captures(line).unwrap().extract()) // transform into Captured Groups 
+        .map(|(_, [code, _, page_number])| (code, page_number.parse::<u64>().unwrap()))
+        .collect::<Vec<(&str, u64)>>();
+
+    let mut toc_entries = entries
         .windows(2)
         .map(|w| {
             let (_c1, p1) = w[0];
             let (c2, p2) = w[1];
             (String::from(c2), Range::from(p1..p2))
         })
-        .collect();
-    let iter = std::iter::from_fn(|| {
-        toc_entries.pop()
-    });
-    return Some(TableOfContents::from_iter(iter));
+        .collect::<Vec<(String, Range<u64>)>>();
+
+    return Some(TableOfContents::from_iter(
+        std::iter::from_fn(| | { toc_entries.pop() })
+    ));
 }
 
  pub fn from_pdf(path: &Path) -> Result<ISCEDCatalog> {
