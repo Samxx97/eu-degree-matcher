@@ -21,4 +21,4 @@ pub struct ISCEDCatalog {
     pub count: usize
 }
 
-pub type TableOfContents<'a> = HashMap<&'a str, Range<u64>>;
+pub type TableOfContents = HashMap<String, Range<u64>>;

@@ -6,14 +6,13 @@ pub use pdfsink_rs::PdfDocument;
 
 use std::path::Path;
 use std::vec::Vec;
-use std::collections::HashMap;
 use std::iter::Iterator;
 use std::range::Range;
 use regex::Regex;
 
 const ENTRY_PATTERN: &str = r"^([0-9]{2})(\D*)([0-9]+)$";
 
-fn extract_index<'a>(doc: &'a PdfDocument) -> Option<TableOfContents<'a>> {
+fn extract_index(doc: &PdfDocument) -> Option<TableOfContents> {
     let mut pages_iter = doc.pages.iter();
     let Some(page) = pages_iter.find(| &page | page.extract_text().contains("Contents")) else {
        return None
@@ -28,12 +27,12 @@ fn extract_index<'a>(doc: &'a PdfDocument) -> Option<TableOfContents<'a>> {
         .map(|(_, [code, _, page_number])| (code, page_number.parse::<u64>().unwrap()))
         .collect();
 
-    let mut toc_entries: Vec<(&str, Range<u64>)> = entries
+    let mut toc_entries: Vec<(String, Range<u64>)> = entries
         .windows(2)
         .map(|w| {
             let (_c1, p1) = w[0];
             let (c2, p2) = w[1];
-            (c2, Range::from(p1..p2))
+            (String::from(c2), Range::from(p1..p2))
         })
         .collect();
     let iter = std::iter::from_fn(|| {
