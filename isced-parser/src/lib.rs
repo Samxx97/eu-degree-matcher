@@ -1,15 +1,17 @@
 mod types;
 mod extract;
+mod error;
 
 use std::vec::Vec;
 use std::path::Path;
 use std::collections::VecDeque;
-use regex::Regex;
+use std::str::FromStr;
 
 pub use pdfsink_rs::{PdfDocument, Page};
 
-pub use types::{ISCEDCatalog, ISCEDDetailedField, TableOfContents};
-use error::{Error, Result};
+use types::{ISCEDCatalog, ISCEDDetailedField, TableOfContents};
+use crate::error::{Result};
+use crate::types::Attribute;
 
 use extract::extract_toc;
 
@@ -21,25 +23,24 @@ use extract::extract_toc;
     let mut entries = Vec::<ISCEDDetailedField>::new();
      
     for (code, pages_range) in toc {
-        let mut chunks;
+        let mut chunks = String::new();
         // Combine the pages for each Broader Field
         // of which there are a total of 11
-        let text: [&str]  = pdf
+        let text: Vec<&str>  = pdf
             .pages
             .as_slice()[pages_range]
             .iter()
-            .map(|page| page.extract_text().lines())
+            .map(|page| page.extract_text().lines().collect::<Vec<>>())
             .flatten()
             .collect();
 
-        while let Some(new_chunk) = text.iter().rev() {
-            let Some(extracted_attribute) = Attribute::FromStr(new_chunk) else {
-                chunks += new_chunk;
+        while let Some(new_chunk) = text.iter().rev().next() {
+            let Some(extracted_attribute) = Attribute::from_str(new_chunk).ok() else {
+                chunks += new_chunk.to_owned();
                 continue
             };
         };
     };
-    println!("\n\n\ncode: {} pages: {}\n\n\n" ,code ,entry_pages);
 
     Ok(ISCEDCatalog {
         version: 13,

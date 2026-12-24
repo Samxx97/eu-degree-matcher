@@ -40,42 +40,44 @@ pub enum Attribute {
 }
 
 impl Attribute {
-    const PATTERNS: [&'static Regex; 4] = {
-        regex!(r"^([9-0]{2})(.*)/\n$"),
-        regex!(r"^([9-0]{3})(.*)/\n$"),
-        regex!(r"^([9-0]{4})(.*)/\n$"),
+    pub fn patterns() -> [&'static Regex; 6]  {[  
+        regex!(r"^([0-9]{2})(.*)/\n$"), 
+        regex!(r"^([0-9]{3})(.*)/\n$"),
+        regex!(r"^([0-9]{4})(.*)/\n$"),
         regex!(r"^(Programmes)(.*):$"),
         regex!(r"^(Inclusions)$"),
         regex!(r"^(Exclusions)$")
-    };
+    ]} 
 }
 
 impl FromStr for Attribute {
     type Err = Error;
 
     fn from_str(s: &str) -> Result<Self> {
-        let Some((idx, regx)) = Self::PATTERNS.iter().enumerate().find(|(_, &regx)| regx.is_match(s)) else {
-            return Err(Error::AttributeParseError("No Attribute Could be extracted "));
+        let Some((idx, regx)) = Self::patterns().into_iter().enumerate().find(|(_, regx)| regx.is_match(s)) else {
+            return Err(Error::AttributeParseError("No Attribute Could be extracted".to_string()));
         };
+
+        let match_rng = regx.find(s).unwrap().range();
+        let (start, end): (usize, usize) = (match_rng.start, match_rng.end);
+        let (attr_str, data_str): (&str, &str) = (&s[start..end], &s[end..]); 
         match idx {
             0 => {
-                 let (_ , [field_code, name]) = regx.captures(s).unwrap().extract();
-                 Ok(Self::BroaderCode(field_code, name))
+                 let (_ , [field_code, name]) = regx.captures(attr_str).unwrap().extract();
+                 Ok(Self::BroaderCode(field_code.parse::<i32>().unwrap(), name))
             },
             1 => {
-                 let (_ , [field_code, name]) = regx.captures(s).unwrap().extract();
-                 Ok(Self::NarrowCode(field_code, name))
+                 let (_ , [field_code, name]) = regx.captures(attr_str).unwrap().extract();
+                 Ok(Self::NarrowCode(field_code.parse::<i32>().unwrap(), name))
             },
             2 => {
-                 let (_ , [field_code, name]) = regx.captures(s).unwrap().extract();
-                 Ok(Self::DetailedCode(field_code, name))
+                 let (_ , [field_code, name]) = regx.captures(attr_str).unwrap().extract();
+                 Ok(Self::DetailedCode(field_code.parse::<i32>().unwrap(), name))
             },
-            3 => {
-                 let (_ , [_, description]) = regx.captures(s).unwrap().extract();
-                 Ok(Self::Programmes(' '))
-            },
-            4 => Ok(Self::Inclusions(' ')),
-            5 => Ok(Self::Exclusions(' ')),
-        };
+            3 => Ok(Self::Programmes(data_str)),
+            4 => Ok(Self::Inclusions(data_str)),
+            5 => Ok(Self::Exclusions(data_str)),
+            _ => return Err(Error::AttributeParseError("No Attribute Could be extracted".to_string()))
+        }
     }
 }
